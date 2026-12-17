@@ -14,6 +14,7 @@ import (
 
 	"github.com/amalagaura/dfc-ui/internal/config"
 	"github.com/amalagaura/dfc-ui/internal/server"
+	"github.com/amalagaura/dfc-ui/internal/xdgsetup"
 )
 
 //go:embed web/static/*
@@ -21,6 +22,13 @@ var staticEmbed embed.FS
 
 func main() {
 	log := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
+
+	// DFC probes XDG config paths and creates dirs; without a writable HOME
+	// (common in distroless/serverless) that fails under /.config or /etc/xdg.
+	if err := xdgsetup.EnsureWritableDirs(); err != nil {
+		log.Error("xdg setup", "err", err)
+		os.Exit(1)
+	}
 
 	cfg, err := config.Load()
 	if err != nil {

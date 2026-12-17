@@ -11,8 +11,10 @@ import (
 	"testing"
 	"testing/fstest"
 
+	"github.com/adrg/xdg"
 	"github.com/amalagaura/dfc-ui/internal/config"
 	"github.com/amalagaura/dfc-ui/internal/server"
+	"github.com/amalagaura/dfc-ui/internal/xdgsetup"
 )
 
 func TestConvertJSON(t *testing.T) {
@@ -86,6 +88,18 @@ func TestIndex(t *testing.T) {
 	if !bytes.Contains(body, []byte("DFC UI")) {
 		t.Fatalf("index missing brand")
 	}
+}
+
+func TestConvertJSONEmptyHome(t *testing.T) {
+	t.Setenv("HOME", "")
+	t.Setenv("XDG_CONFIG_HOME", "")
+	t.Setenv("XDG_CACHE_HOME", "")
+	xdg.Reload()
+	t.Cleanup(func() { xdg.Reload() })
+	if err := xdgsetup.EnsureWritableDirs(); err != nil {
+		t.Fatalf("xdgsetup: %v", err)
+	}
+	TestConvertJSON(t)
 }
 
 func newTestServer(t *testing.T) *server.Server {

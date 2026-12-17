@@ -1,0 +1,10 @@
+.git
+.gitignore
+*.md
+!README.md
+bin/
+dfc-ui
+*.test
+.DS_Store
+.env
+.env.*
